@@ -27,7 +27,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="pay"><div className="w">
-        <span>Pagamento: Pix, cartão e boleto, combinados no pedido</span>
+        <span>Pagamento: Pix ou cartão por link (juros da operadora)</span>
         <span className="seals">
           <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" aria-label="Avaliações da CriaMood no Google">
             <Image src="/badges/selo-google-5-estrelas.png" alt="Avaliação 5 estrelas no Google" width={180} height={33} />

@@ -49,6 +49,7 @@ min-height:100vh;
 .photo{background:linear-gradient(135deg,#f0f8c0,#cde85a);display:grid;place-items:center;color:rgba(30,60,0,.6);font:italic 500 16px var(--font-serif),serif;padding:12px;position:relative;overflow:hidden}
 .card .photo{aspect-ratio:1}
 .card h3{font:500 15px/1.4 var(--font-sans),sans-serif;margin:16px 0 4px;min-height:42px}
+.card .price{font-size:14px;color:var(--mute);margin-bottom:2px}.card .price b{font-size:19px;color:#2f6a00}
 .card .p{font-size:14px;color:var(--mute);margin-bottom:14px}
 .card .btn{margin-top:auto;padding:13px 10px;font-size:13px;letter-spacing:.3px;text-transform:uppercase}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}

@@ -3,7 +3,7 @@ import { faq, waLink } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Como pedir | CriaMood", description: "Veja como pedir seu produto personalizado na CriaMood pelo WhatsApp." };
 
-const steps = ["Escolha seus produtos favoritos", "Envie a foto, a frase ou a ideia", "Solicite orçamento e prazo", "Confirme o pedido e aprove a arte"];
+const steps = ["Escolha seus produtos favoritos", "Envie a foto, a frase ou a ideia", "Solicite orçamento e prazo", "Confirme o pedido e aprove a arte", "Produção e entrega combinadas"];
 
 export default function ComoPedir() {
   return (
