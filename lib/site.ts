@@ -74,7 +74,7 @@ export const categories: Category[] = [
   { slug: "acessorios", title: "Acessórios", sub: "pequenos e muito pedidos", color: "#ffeaa8",
     intro: "Bottons, chaveiros e porta-cartão para lembranças e brindes.",
     products: [
-      { name: "Bottons personalizados", detail: "25 mm, 35 mm e 55 mm", price: 3 },
+      { name: "Bottons personalizados", detail: "25 mm, 32 mm e 58 mm", price: 3 },
       { name: "Chaveiro personalizado", detail: "25 mm", price: 7 },
       { name: "Porta-cartão com photocard", detail: "7 x 11 cm", price: 10 },
     ] },
