@@ -1,0 +1,295 @@
+From cfe391e57cd4014050d9e97aadf991049b0fd7a8 Mon Sep 17 00:00:00 2001
+From: Musa Thai <contato.criamood@gmail.com>
+Date: Tue, 15 Dec 2026 13:28:18 -0300
+Subject: [PATCH] Melhorias: banners com foto real, precos de varejo a partir
+ de, FAQ com entrega/regiao/prazo/pagamento
+
+---
+ app/(site)/como-pedir/page.tsx  |   2 +-
+ app/(site)/contato/page.tsx     |   1 +
+ app/(site)/site.css             |   1 +
+ components/site/Banner.tsx      |  17 ++---
+ components/site/Footer.tsx      |   2 +-
+ components/site/ProductCard.tsx |   5 +-
+ lib/site.ts                     | 115 ++++++++++++++++----------------
+ 7 files changed, 75 insertions(+), 68 deletions(-)
+
+diff --git a/app/(site)/como-pedir/page.tsx b/app/(site)/como-pedir/page.tsx
+index 7aa2ea3..c721d34 100644
+--- a/app/(site)/como-pedir/page.tsx
++++ b/app/(site)/como-pedir/page.tsx
+@@ -3,7 +3,7 @@ import { faq, waLink } from "@/lib/site";
+ 
+ export const metadata: Metadata = { title: "Como pedir | CriaMood", description: "Veja como pedir seu produto personalizado na CriaMood pelo WhatsApp." };
+ 
+-const steps = ["Escolha seus produtos favoritos", "Envie a foto, a frase ou a ideia", "Solicite orçamento e prazo", "Confirme o pedido e aprove a arte"];
++const steps = ["Escolha seus produtos favoritos", "Envie a foto, a frase ou a ideia", "Solicite orçamento e prazo", "Confirme o pedido e aprove a arte", "Produção e entrega combinadas"];
+ 
+ export default function ComoPedir() {
+   return (
+diff --git a/app/(site)/contato/page.tsx b/app/(site)/contato/page.tsx
+index d96dd64..4ea7473 100644
+--- a/app/(site)/contato/page.tsx
++++ b/app/(site)/contato/page.tsx
+@@ -14,6 +14,7 @@ export default function Contato() {
+       <div className="faq" style={{ textAlign: "center" }}>
+         <p><a className="btn pill" href={waLink("Olá! Quero fazer um orçamento.")} target="_blank" rel="noopener noreferrer">WhatsApp {WA_DISPLAY}</a></p>
+         <p style={{ marginTop: 24 }}>E-mail: <a href={`mailto:${EMAIL}`}><b>{EMAIL}</b></a></p>
++        <p>Atendimento presencial em São Gonçalo, com retirada em Alcântara.<br />Para outras cidades, enviamos pelos Correios.</p>
+         <p>Instagram: <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"><b>@cria.mood</b></a></p>
+       </div>
+     </div>
+diff --git a/app/(site)/site.css b/app/(site)/site.css
+index 626907f..60c70ce 100644
+--- a/app/(site)/site.css
++++ b/app/(site)/site.css
+@@ -49,6 +49,7 @@ min-height:100vh;
+ .photo{background:linear-gradient(135deg,#f0f8c0,#cde85a);display:grid;place-items:center;color:rgba(30,60,0,.6);font:italic 500 16px var(--font-serif),serif;padding:12px;position:relative;overflow:hidden}
+ .card .photo{aspect-ratio:1}
+ .card h3{font:500 15px/1.4 var(--font-sans),sans-serif;margin:16px 0 4px;min-height:42px}
++.card .price{font-size:14px;color:var(--mute);margin-bottom:2px}.card .price b{font-size:19px;color:#2f6a00}
+ .card .p{font-size:14px;color:var(--mute);margin-bottom:14px}
+ .card .btn{margin-top:auto;padding:13px 10px;font-size:13px;letter-spacing:.3px;text-transform:uppercase}
+ .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+diff --git a/components/site/Banner.tsx b/components/site/Banner.tsx
+index a79e802..893ad31 100644
+--- a/components/site/Banner.tsx
++++ b/components/site/Banner.tsx
+@@ -1,16 +1,17 @@
+ "use client";
++import Image from "next/image";
+ import Link from "next/link";
+ import { useCallback, useEffect, useRef, useState } from "react";
+ import { waLink } from "@/lib/site";
+ 
+-// Quando tiver as artes prontas, troque cada slide por uma imagem de fundo (campo img).
++// Cada slide usa uma foto real do produto (campo img).
+ const slides = [
+-  { word: "Canecas", script: "personalizadas", bg: "linear-gradient(120deg,#f1f8c4,#c6dc2a)", wc: "#2f6a00", sc: "#1e2610", cta: "Pedir pelo WhatsApp", wa: "Olá! Quero personalizar canecas.", label: "foto: canecas personalizadas" },
+-  { word: "Garrafas", script: "térmicas", bg: "linear-gradient(120deg,#d9f3f0,#6fd0c8)", wc: "#0b6b64", sc: "#1e2610", cta: "Pedir pelo WhatsApp", wa: "Olá! Quero personalizar garrafas térmicas.", label: "foto: garrafas e copos" },
+-  { word: "Camisetas", script: "personalizadas", bg: "#14130f", wc: "#b5d334", sc: "#f1efe2", cta: "Pedir pelo WhatsApp", wa: "Olá! Quero camisetas personalizadas.", label: "foto: camiseta de poliéster", dark: true },
+-  { word: "Bottons", script: "e chaveiros", bg: "linear-gradient(120deg,#ffeaa8,#ffc83d)", wc: "#a35200", sc: "#2c2b26", cta: "Pedir pelo WhatsApp", wa: "Olá! Quero bottons e chaveiros personalizados.", label: "foto: bottons e chaveiros" },
+-  { word: "CriaClick", script: "foto lembrança para eventos", bg: "linear-gradient(120deg,#e6f6c8,#8fd14f)", wc: "#1f5d00", sc: "#1e2610", cta: "Conhecer a CriaClick", href: "/criaclick", label: "foto: foto lembrança" },
+-  { word: "Doxa", script: "camisetas cristãs de algodão", bg: "#0b0b0b", wc: "#EEE582", sc: "#CFC55B", cta: "Entrar na Doxa", href: "/doxa", label: "foto: camiseta Doxa", dark: true },
++  { word: "Canecas", script: "personalizadas", bg: "linear-gradient(120deg,#f1f8c4,#c6dc2a)", wc: "#2f6a00", sc: "#1e2610", cta: "Pedir pelo WhatsApp", wa: "Olá! Quero personalizar canecas.", img: "/produtos/caneca-de-porcelana.jpeg", alt: "canecas personalizadas" },
++  { word: "Garrafas", script: "térmicas", bg: "linear-gradient(120deg,#d9f3f0,#6fd0c8)", wc: "#0b6b64", sc: "#1e2610", cta: "Pedir pelo WhatsApp", wa: "Olá! Quero personalizar garrafas térmicas.", img: "/produtos/garrafa-termica-squeeze.jpeg", alt: "garrafas e copos" },
++  { word: "Camisetas", script: "personalizadas", bg: "#14130f", wc: "#b5d334", sc: "#f1efe2", cta: "Pedir pelo WhatsApp", wa: "Olá! Quero camisetas personalizadas.", img: "/produtos/camiseta-de-poliester-personalizada.jpeg", alt: "camiseta de poliéster", dark: true },
++  { word: "Bottons", script: "e chaveiros", bg: "linear-gradient(120deg,#ffeaa8,#ffc83d)", wc: "#a35200", sc: "#2c2b26", cta: "Pedir pelo WhatsApp", wa: "Olá! Quero bottons e chaveiros personalizados.", img: "/produtos/bottons-personalizados.png", alt: "bottons e chaveiros" },
++  { word: "CriaClick", script: "foto lembrança para eventos", bg: "linear-gradient(120deg,#e6f6c8,#8fd14f)", wc: "#1f5d00", sc: "#1e2610", cta: "Conhecer a CriaClick", href: "/criaclick", img: "/criaclick/estacao.jpg", alt: "foto lembrança" },
++  { word: "Doxa", script: "camisetas cristãs de algodão", bg: "#0b0b0b", wc: "#EEE582", sc: "#CFC55B", cta: "Entrar na Doxa", href: "/doxa", img: "/doxa/banner-vista-sua-fe.jpg", alt: "camiseta Doxa", dark: true },
+ ];
+ 
+ export default function Banner() {
+@@ -38,7 +39,7 @@ export default function Banner() {
+                 ? <Link className="btn pill" href={s.href} tabIndex={k === i ? 0 : -1}>{s.cta}</Link>
+                 : <a className="btn pill" href={waLink(s.wa!)} target="_blank" rel="noopener noreferrer" tabIndex={k === i ? 0 : -1}>{s.cta}</a>}
+             </div>
+-            <div className="ph">{s.label}</div>
++            <div className="ph"><Image src={s.img} alt={s.alt} fill sizes="(max-width:860px) 0px, 420px" style={{ objectFit: "cover" }} /></div>
+           </div>
+         </div>
+       ))}
+diff --git a/components/site/Footer.tsx b/components/site/Footer.tsx
+index a3fd234..5d8e834 100644
+--- a/components/site/Footer.tsx
++++ b/components/site/Footer.tsx
+@@ -27,7 +27,7 @@ export default function Footer() {
+         </div>
+       </div>
+       <div className="pay"><div className="w">
+-        <span>Pagamento: Pix, cartão e boleto, combinados no pedido</span>
++        <span>Pagamento: Pix ou cartão por link (juros da operadora)</span>
+         <span className="seals">
+           <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" aria-label="Avaliações da CriaMood no Google">
+             <Image src="/badges/selo-google-5-estrelas.png" alt="Avaliação 5 estrelas no Google" width={180} height={33} />
+diff --git a/components/site/ProductCard.tsx b/components/site/ProductCard.tsx
+index 14db01f..973aff2 100644
+--- a/components/site/ProductCard.tsx
++++ b/components/site/ProductCard.tsx
+@@ -6,10 +6,11 @@ export default function ProductCard({ p }: { p: Product }) {
+   return (
+     <article className="card">
+       <div className="photo">
+-        {img ? <Image src={img} alt={p.name} fill sizes="(max-width:860px) 50vw, 240px" style={{ objectFit: "cover" }} /> : "foto em breve"}
++        {img ? <Image src={img} alt={p.name} fill sizes="(max-width:860px) 50vw, 240px" style={{ objectFit: "cover" }} /> : <Image src="/logo-criamood.png" alt="" width={120} height={120} style={{ objectFit: "contain", opacity: 0.55 }} />}
+       </div>
+       <h3>{p.name}</h3>
+-      <div className="p">{p.detail ?? "Consulte valores"}</div>
++      {p.price != null && <div className="price">a partir de <b>{p.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</b></div>}
++      <div className="p">{p.detail ?? (p.price != null ? "valor final conforme a arte" : "Consulte valores")}</div>
+       <a className="btn" href={waLink(`Olá! Quero orçar: ${p.name}${p.detail ? ` (${p.detail})` : ""}.`)} target="_blank" rel="noopener noreferrer">Pedir no WhatsApp</a>
+     </article>
+   );
+diff --git a/lib/site.ts b/lib/site.ts
+index c2f8049..986a6f0 100644
+--- a/lib/site.ts
++++ b/lib/site.ts
+@@ -18,97 +18,98 @@ export const slugify = (s: string) =>
+ // Procura a foto pelo nome do produto (arquivo public/produtos/<nome-do-produto>.jpg)
+ export const fotoDe = (name: string): string | undefined => (fotos as Record<string, string>)[slugify(name)];
+ 
+-export type Product = { name: string; detail?: string; img?: string };
++export type Product = { name: string; detail?: string; img?: string; price?: number };
+ export type Category = {
+   slug: string; title: string; sub: string; intro: string; color: string; products: Product[];
+ };
+ 
+-// Sem preços de propósito: o valor varia conforme a arte e é combinado no WhatsApp.
++// Preços de varejo exibidos como "a partir de": o valor final varia conforme a arte
++// e é confirmado no orçamento pelo WhatsApp. Atacado não é exibido no site.
+ // Para usar foto, coloque o arquivo em /public/produtos/ e preencha img: "/produtos/arquivo.jpg"
+ export const categories: Category[] = [
+   { slug: "canecas", title: "Canecas e xícaras", sub: "do clássico ao especial", color: "#f1f8c4",
+     intro: "Canecas e xícaras personalizadas com a sua arte, foto ou frase.",
+     products: [
+-      { name: "Caneca de porcelana", detail: "325 ml" },
+-      { name: "Caneca Imperial", detail: "325 ml · consulte cores" },
+-      { name: "Caneca mágica", detail: "325 ml" },
+-      { name: "Caneca mágica com alça de coração", detail: "325 ml" },
+-      { name: "Caneca com colher", detail: "325 ml" },
+-      { name: "Caneca com alça e interior colorido", detail: "325 ml" },
+-      { name: "Caneca coração branca", detail: "325 ml" },
+-      { name: "Caneca preta com tarja branca", detail: "325 ml" },
+-      { name: "Caneca interior cromado", detail: "325 ml" },
+-      { name: "Caneca alça sport", detail: "325 ml" },
+-      { name: "Caneca glitter", detail: "325 ml" },
+-      { name: "Caneca perolada", detail: "325 ml" },
+-      { name: "Caneca base glitter", detail: "325 ml" },
+-      { name: "Xícara de cerâmica", detail: "180 ml" },
+-      { name: "Xícara borda bronze", detail: "240 ml" },
+-      { name: "Xícara de cerâmica com interior colorido", detail: "150 ml" },
+-      { name: "Xícara mágica com pires", detail: "88 ml" },
+-      { name: "Torre quarteto de xícaras", detail: "150 ml · suporte incluso" },
+-      { name: "Pires branco de cerâmica" },
++      { name: "Caneca de porcelana", detail: "325 ml", price: 34.9 },
++      { name: "Caneca Imperial", detail: "325 ml · consulte cores", price: 69.9 },
++      { name: "Caneca mágica", detail: "325 ml", price: 49.9 },
++      { name: "Caneca mágica com alça de coração", detail: "325 ml", price: 59.9 },
++      { name: "Caneca com colher", detail: "325 ml", price: 54.9 },
++      { name: "Caneca com alça e interior colorido", detail: "325 ml", price: 44.9 },
++      { name: "Caneca coração branca", detail: "325 ml", price: 54.9 },
++      { name: "Caneca preta com tarja branca", detail: "325 ml", price: 49.9 },
++      { name: "Caneca interior cromado", detail: "325 ml", price: 59.9 },
++      { name: "Caneca alça sport", detail: "325 ml", price: 54.9 },
++      { name: "Caneca glitter", detail: "325 ml", price: 54.9 },
++      { name: "Caneca perolada", detail: "325 ml", price: 54.9 },
++      { name: "Caneca base glitter", detail: "325 ml", price: 54.9 },
++      { name: "Xícara de cerâmica", detail: "180 ml", price: 34.9 },
++      { name: "Xícara borda bronze", detail: "240 ml", price: 49.9 },
++      { name: "Xícara de cerâmica com interior colorido", detail: "150 ml", price: 39.9 },
++      { name: "Xícara mágica com pires", detail: "88 ml", price: 54.9 },
++      { name: "Torre quarteto de xícaras", detail: "150 ml · suporte incluso", price: 109.9 },
++      { name: "Pires branco de cerâmica", price: 10.9 },
+     ] },
+   { slug: "garrafas", title: "Garrafas e copos", sub: "térmicos e semitérmicos", color: "#d9f3f0",
+     intro: "Garrafas, squeezes e copos térmicos com nome, frase ou arte.",
+     products: [
+-      { name: "Garrafa térmica squeeze", detail: "650 ml · consulte cores" },
+-      { name: "Garrafa térmica Fresh", detail: "650 ml" },
+-      { name: "Garrafa squeeze térmica", detail: "900 ml" },
+-      { name: "Garrafa térmica bicolor", detail: "500 ml" },
+-      { name: "Copo jarra térmico", detail: "500 ml" },
+-      { name: "Copo térmico com tampa e abridor", detail: "473 ml" },
+-      { name: "Garrafa squeeze branca com bico dosador retrátil", detail: "500 ml" },
+-      { name: "Squeeze tampa bolinha", detail: "600 ml" },
+-      { name: "Garrafa squeeze branca", detail: "750 ml" },
+-      { name: "Garrafa de vidro Ecoline", detail: "400 ml" },
++      { name: "Garrafa térmica squeeze", detail: "650 ml · consulte cores", price: 119.9 },
++      { name: "Garrafa térmica Fresh", detail: "650 ml", price: 119.9 },
++      { name: "Garrafa squeeze térmica", detail: "900 ml", price: 129.9 },
++      { name: "Garrafa térmica bicolor", detail: "500 ml", price: 89.9 },
++      { name: "Copo jarra térmico", detail: "500 ml", price: 89.9 },
++      { name: "Copo térmico com tampa e abridor", detail: "473 ml", price: 39.9 },
++      { name: "Garrafa squeeze branca com bico dosador retrátil", detail: "500 ml", price: 44.9 },
++      { name: "Squeeze tampa bolinha", detail: "600 ml", price: 44.9 },
++      { name: "Garrafa squeeze branca", detail: "750 ml", price: 49.9 },
++      { name: "Garrafa de vidro Ecoline", detail: "400 ml", price: 39.9 },
+     ] },
+   { slug: "camisetas", title: "Camisetas e ecobags", sub: "estampa do seu jeito", color: "#ffd9e2",
+     intro: "Camisetas de algodão e de poliéster personalizadas, além de ecobags de algodão cru.",
+     products: [
+-      { name: "Camiseta de algodão personalizada", detail: "consulte cores e tamanhos" },
+-      { name: "Camiseta de poliéster personalizada", detail: "consulte cores e tamanhos" },
+-      { name: "Ecobag de algodão cru personalizada" },
++      { name: "Camiseta de algodão personalizada", detail: "consulte cores e tamanhos", price: 59.9 },
++      { name: "Camiseta de poliéster personalizada", detail: "consulte cores e tamanhos", price: 34.9 },
++      { name: "Ecobag de algodão cru personalizada", price: 39.9 },
+     ] },
+   { slug: "acessorios", title: "Acessórios", sub: "pequenos e muito pedidos", color: "#ffeaa8",
+     intro: "Bottons, chaveiros e porta-cartão para lembranças e brindes.",
+     products: [
+-      { name: "Bottons personalizados", detail: "25 mm, 35 mm e 55 mm" },
+-      { name: "Chaveiro personalizado", detail: "25 mm" },
+-      { name: "Porta-cartão com photocard", detail: "7 x 11 cm" },
++      { name: "Bottons personalizados", detail: "25 mm, 35 mm e 55 mm", price: 3 },
++      { name: "Chaveiro personalizado", detail: "25 mm", price: 7 },
++      { name: "Porta-cartão com photocard", detail: "7 x 11 cm", price: 10 },
+     ] },
+   { slug: "casa", title: "Azulejos e quadros", sub: "para decorar", color: "#f6c79a",
+     intro: "Azulejos decorativos e quadros em MDF, todos com suporte.",
+     products: [
+-      { name: "Azulejo decorativo", detail: "10 x 10 cm · com suporte" },
+-      { name: "Quadros em azulejo", detail: "vários tamanhos · com suporte" },
+-      { name: "Quadro decorativo em MDF", detail: "10 x 10 cm · com suporte" },
+-      { name: "Quadros em MDF", detail: "vários tamanhos · com suporte" },
++      { name: "Azulejo decorativo", detail: "10 x 10 cm · com suporte", price: 19.9 },
++      { name: "Quadros em azulejo", detail: "vários tamanhos · com suporte", price: 19.9 },
++      { name: "Quadro decorativo em MDF", detail: "10 x 10 cm · com suporte", price: 14.9 },
++      { name: "Quadros em MDF", detail: "vários tamanhos · com suporte", price: 14.9 },
+     ] },
+   { slug: "kids", title: "Linha Kids", sub: "para os pequenos", color: "#c8e6b0",
+     intro: "Garrafas e acessórios infantis com o nome da criança.",
+     products: [
+-      { name: "Garrafa térmica Sport Pop", detail: "600 ml" },
+-      { name: "Garrafa de alumínio Sport Pop", detail: "600 ml" },
+-      { name: "Copo inox térmico Kawaii", detail: "500 ml" },
+-      { name: "Garrafa inox térmica Baby Pop", detail: "700 ml" },
+-      { name: "Toalha lavabo infantil" },
++      { name: "Garrafa térmica Sport Pop", detail: "600 ml", price: 79.9 },
++      { name: "Garrafa de alumínio Sport Pop", detail: "600 ml", price: 59.9 },
++      { name: "Copo inox térmico Kawaii", detail: "500 ml", price: 74.9 },
++      { name: "Garrafa inox térmica Baby Pop", detail: "700 ml", price: 89.9 },
++      { name: "Toalha lavabo infantil", price: 14.9 },
+     ] },
+   { slug: "kits", title: "Kits especiais", sub: "para presentear", color: "#e6f6c8",
+     intro: "Combinações prontas para dar um upgrade no presente.",
+     products: [
+-      { name: "Kit caneca + pote com biscoitos" },
+-      { name: "Kit garrafa térmica + quadro MDF", detail: "garrafa 650 ml + quadro 15 x 15 cm" },
+-      { name: "Kit garrafa infantil + toalha lavabo", detail: "garrafa 600 ml" },
++      { name: "Kit caneca + pote com biscoitos", price: 54.9 },
++      { name: "Kit garrafa térmica + quadro MDF", detail: "garrafa 650 ml + quadro 15 x 15 cm", price: 134.9 },
++      { name: "Kit garrafa infantil + toalha lavabo", detail: "garrafa 600 ml", price: 69.9 },
+       { name: "Lembrancinhas", detail: "peça um modelo sob medida" },
+     ] },
+   { slug: "corporativo", title: "Linha corporativa", sub: "para empresas", color: "#d9d4c4",
+     intro: "Brindes com a marca da sua empresa. Quanto maior o pedido, melhor o valor.",
+     products: [
+-      { name: "Copo térmico inox personalizado", detail: "360 ml" },
+-      { name: "Agenda personalizada", detail: "380 folhas · 145 x 200 mm" },
+-      { name: "Mousepad personalizado", detail: "21 x 25 cm" },
+-      { name: "Bottons personalizados", detail: "valores por quantidade" },
++      { name: "Copo térmico inox personalizado", detail: "360 ml", price: 39.9 },
++      { name: "Agenda personalizada", detail: "380 folhas · 145 x 200 mm", price: 54.9 },
++      { name: "Mousepad personalizado", detail: "21 x 25 cm", price: 14.9 },
++      { name: "Bottons personalizados", detail: "valores por quantidade", price: 2.5 },
+     ] },
+ ];
+ 
+@@ -126,8 +127,10 @@ export const menu = [
+ ];
+ 
+ export const faq = [
+-  { q: "Quanto tempo leva?", a: "O prazo depende do produto e da quantidade. Você recebe a estimativa junto com o orçamento." },
++  { q: "Quanto tempo leva?", a: "Em geral, de 3 a 5 dias após a aprovação da arte, dependendo do produto e da quantidade. O prazo do seu pedido é confirmado junto com o orçamento." },
+   { q: "Posso aprovar a arte antes?", a: "Sim. Enviamos a prova da arte e só produzimos depois da sua confirmação." },
+-  { q: "Existe pedido mínimo?", a: "Para pessoa física, não. Alguns itens corporativos têm valores especiais por quantidade." },
+-  { q: "Como pago?", a: "As formas de pagamento são combinadas no pedido pelo WhatsApp." },
++  { q: "Como recebo meu pedido?", a: "Enviamos pelos Correios para todo o Brasil. Em São Gonçalo, dependendo do local, a entrega pode ser por motoboy ou você pode retirar em Alcântara. O custo e a forma de entrega são combinados no orçamento." },
++  { q: "Vocês atendem presencialmente onde?", a: "Presencialmente, somente em São Gonçalo, com retirada em Alcântara. Para outras cidades, o pedido é feito pelo WhatsApp e enviado pelos Correios." },
++  { q: "Existe pedido mínimo?", a: "Para a maioria dos itens, você pode pedir uma única peça. Alguns itens corporativos e lembranças têm valores especiais por quantidade — consulte no WhatsApp." },
++  { q: "Como pago?", a: "Aceitamos Pix e cartão de crédito por link de pagamento. No cartão, os juros da operadora são acrescentados ao valor. As condições são combinadas no pedido pelo WhatsApp." },
+ ];
+-- 
+2.43.0
+
