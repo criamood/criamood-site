@@ -139,4 +139,12 @@ min-height:100vh;
 .fab{left:12px;bottom:12px;padding:12px 18px}
 }
 @media(max-width:380px){.grid{gap:14px 10px}.card .btn{font-size:11px}}
+
+/* Doxa: categorias com imagem e beneficios em selos (17/12/2026) */
+.dxp .links a.dxcard{padding:0;overflow:hidden;text-align:left;background:#141414;border:1px solid rgba(207,197,91,.45);border-radius:16px}
+.dxp .dxcard-img{position:relative;display:block;aspect-ratio:4/3}
+.dxp .dxcard-label{display:block;padding:16px 18px;font:600 22px var(--font-serif),serif;color:var(--gold-l)}
+.dxp .dxcard-label small{display:block;font:600 13px var(--font-sans),sans-serif;color:var(--gold);margin-top:4px}
+.dxp .dxbenef{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.dxp .dxbenef span{border:1px solid rgba(207,197,91,.5);border-radius:999px;padding:10px 18px;font-weight:600}
 }
