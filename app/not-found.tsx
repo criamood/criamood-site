@@ -1,54 +1,49 @@
 import Link from "next/link";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
-import WhatsappButton from "../components/WhatsappButton";
-
-const STORE_URL = "https://criamood.lojavirtualnuvem.com.br";
+import Header from "@/components/site/Header";
+import Footer from "@/components/site/Footer";
+import WhatsAppFloat from "@/components/site/WhatsAppFloat";
+import "./(site)/site.css";
 
 export default function NotFound() {
   return (
-    <main className="bg-ink min-h-screen">
+    <div className="site">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Pinyon+Script&display=swap"
+        precedence="default"
+      />
       <Header />
-
-      <section className="pt-48 pb-24 px-6 text-center">
-        <div className="max-w-2xl mx-auto">
-          <p className="uppercase tracking-[4px] text-sm text-brand mb-6">
-            Erro 404
-          </p>
-
-          <h1 className="font-display text-6xl md:text-8xl text-paper mb-8 leading-none">
-            PERDIDO
-            <br />
-            <span className="text-brand">NO CAMINHO.</span>
-          </h1>
-
-          <p className="text-lg text-paper-muted mb-12">
-            A página que você procura não existe ou foi movida. Mas a
-            jornada não precisa parar por aqui.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/"
-              className="bg-brand hover:bg-brand-dark text-ink font-semibold px-8 py-4 rounded-full duration-300"
-            >
-              Voltar para o início
-            </Link>
-
-            <a
-              href={STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-2 border-paper/30 text-paper font-semibold px-8 py-4 rounded-full hover:border-brand hover:text-brand duration-300"
-            >
-              Ir para a loja
-            </a>
+      <main>
+        <section className="sec" style={{ padding: "90px 0 100px", textAlign: "center" }}>
+          <div className="w">
+            <p style={{ fontFamily: "var(--font-script), cursive", fontSize: 64, color: "var(--olive)", margin: 0 }}>
+              ops...
+            </p>
+            <h1 style={{ fontSize: "clamp(36px,6vw,64px)", margin: "10px 0 16px" }}>
+              Essa página não existe
+            </h1>
+            <p style={{ color: "var(--mute)", fontSize: 18, maxWidth: "52ch", margin: "0 auto 36px" }}>
+              Mas o presente perfeito existe — e a gente faz para você, com foto, nome ou frase.
+            </p>
+            <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
+              <Link className="btn pill" href="/produtos">
+                Ver produtos
+              </Link>
+              <Link
+                className="btn pill"
+                href="/"
+                style={{ background: "var(--soft)", color: "var(--olive-d)" }}
+              >
+                Voltar ao início
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
-
+        </section>
+      </main>
       <Footer />
-      <WhatsappButton />
-    </main>
+      <WhatsAppFloat />
+    </div>
   );
 }
