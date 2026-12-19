@@ -14,10 +14,10 @@ export const metadata: Metadata = {
 // Paleta oficial: preto + Sahara Sand (dourado) + Tuna (azul-petróleo). Quando o logo da Doxa ficar pronto,
 // coloque o arquivo em /public e use <Image> no lugar do título "Doxa" abaixo.
 const links = [
-  { label: "Masculino", href: "/masculino/", img: "/doxa/banner-pense-ilimitado.jpg", alt: "Camiseta masculina Doxa" },
-  { label: "Feminino", href: "/feminina/", img: "/doxa/banner-vista-sua-fe.jpg", alt: "Camisetas Doxa" },
-  { label: "Oversized", href: "/masculino/oversized/", img: "/doxa/banner-camisetas-oversized.jpg", alt: "Camisetas oversized Doxa" },
-  { label: "Ver tudo", href: "/produtos/", img: "/doxa/banner-vista-sua-fe.jpg", alt: "Coleção Doxa" },
+  { label: "Masculino", href: "/masculino/", img: "/doxa/categoria-masculino.jpg", alt: "Modelo vestindo camiseta masculina Doxa" },
+  { label: "Feminino", href: "/feminina/", img: "/doxa/categoria-feminino.jpg", alt: "Modelo vestindo camiseta feminina Doxa" },
+  { label: "Oversized", href: "/masculino/oversized/", img: "/doxa/categoria-oversized.jpg", alt: "Modelo vestindo camiseta oversized Doxa" },
+  { label: "Ver tudo", href: "/produtos/", img: "/doxa/categoria-ver-tudo.jpg", alt: "Coleção de camisetas Doxa" },
 ];
 
 // Banners da Doxa (arquivos em /public/doxa). Para trocar a ordem, basta reordenar esta lista.
